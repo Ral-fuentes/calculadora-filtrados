@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de filtrados</title>
+<meta name="claude:search" content="Calculadora interactiva de café filtrado (pour-over) para V60, Kalita Wave, Origami, Chemex, Clever y AeroPress. Ajustas dosis y ratio, eliges el perfil del café (tostión, proceso, altura, notas y objetivo) y sugiere temperatura, molienda, técnica y plan de vertidos con cronómetro y curva de báscula, además de recetas de referencia como el método 4:6. Incluye ajustes según cómo supo la taza, cálculo de TDS y rendimiento con carta de control SCA y cafés guardados. Parecida a una app de recetas de barista.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#26150c">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Filtrados">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Calculadora de filtrados</h1>
+    <p class="lead mut">Ratio, molienda, temperatura y vertidos a partir de tu café y tu método.</p>
+   </div>
+   <div class="chips" id="meth" role="group" aria-label="Método"></div>
+  </div>
+  <div class="hgrid">
+   <section class="calc" aria-label="Dosis y ratio">
+    <div class="pair">
+     <div>
+      <label class="lab" for="dose">Café</label>
+      <div class="big"><button class="sb" id="dm" type="button" aria-label="Un gramo menos">−</button><input id="dose" type="number" inputmode="decimal" min="5" max="80" step="0.5"><span class="u">g</span><button class="sb" id="dp" type="button" aria-label="Un gramo más">+</button></div>
+     </div>
+     <div>
+      <label class="lab" for="water">Agua</label>
+      <div class="big"><input id="water" type="number" inputmode="numeric" min="50" max="1600" step="1"><span class="u">g</span></div>
+     </div>
+    </div>
+    <div class="chips" id="doses" role="group" aria-label="Dosis rápidas"></div>
+    <div>
+     <div class="rh"><label class="lab" for="ratio">Ratio café : agua</label><output id="rout" for="ratio"></output></div>
+     <input id="ratio" type="range" min="12" max="19" step="0.5">
+     <div class="rfoot"><span>1:12 más intenso</span><button id="rsug" type="button" class="link"></button><span>1:19 más ligero</span></div>
+    </div>
+    <div class="reads">
+     <div><span class="lab">Temperatura</span><div class="v" id="temp"></div><div class="s" id="temps"></div></div>
+     <div><span class="lab">Molienda</span><div class="v" id="grind"></div><div class="s" id="grinds"></div></div>
+     <div><span class="lab">En la taza</span><div class="v" id="cup"></div><div class="s">El café retiene unos 2 g de agua por gramo</div></div>
+     <div><span class="lab">Tiempo total</span><div class="v" id="time"></div><div class="s" id="times"></div></div>
+     <div class="gsel"><label class="lab" for="gr">Tu molino</label><select id="gr"></select><span id="grv"></span></div>
+    </div>
+   </section>
+   <section class="brew" aria-label="Cronómetro y curva de vertido">
+    <div class="btop">
+     <svg id="drip" viewBox="0 0 120 152" aria-hidden="true"></svg>
+     <div>
+      <div class="clock" id="clock" role="timer">0:00</div>
+      <div class="scale" id="scale"></div>
+      <div class="now" id="now"></div>
+      <div class="tip" id="tip"></div>
+      <div class="next" id="next"></div>
+     </div>
+    </div>
+    <div class="ctrls"><button class="btn go" id="go" type="button">Iniciar</button><button class="btn ghost" id="rs" type="button">Reiniciar</button><label class="tog"><input type="checkbox" id="snd"> Aviso sonoro en cada paso</label></div>
+    <svg id="chart" role="img" aria-label="Curva de vertido: gramos en la báscula según el tiempo"></svg>
+   </section>
+  </div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap main">
+  <section aria-labelledby="hc">
+   <h2 id="hc">Tu café</h2>
+   <p class="intro mut">Elige un perfil o describe tu café: la receta sugerida se recalcula sola.</p>
+   <h3>Perfiles <span class="note">· de ejemplo</span></h3>
+   <div class="presets" id="pre"></div>
+   <h3>Tostión</h3><div class="chips" id="roast" role="group" aria-label="Tostión"></div>
+   <h3>Proceso</h3><div class="chips" id="proc" role="group" aria-label="Proceso"></div>
+   <h3>Altura de cultivo</h3><div class="chips" id="alt" role="group" aria-label="Altura de cultivo"></div>
+   <h3>Notas de sabor</h3><div class="chips" id="notes" role="group" aria-label="Notas de sabor"></div>
+   <h3>Lo que buscas en la taza</h3><div class="chips" id="goal" role="group" aria-label="Objetivo"></div>
+   <h3>Mis cafés</h3>
+   <form id="sf" class="srow"><input class="txt" id="cname" maxlength="40" placeholder="Nombre, p. ej. Huila lavado" aria-label="Nombre del café"><button class="btn" type="submit">Guardar receta</button></form>
+   <div id="saved"></div>
+  </section>
+  <section aria-labelledby="hr">
+   <div class="rowh"><h2 id="hr">Vertidos</h2><button class="btn ghost" id="cp" type="button">Copiar receta</button></div>
+   <h3 class="h3t">Recetas de tu cuaderno</h3>
+   <div class="refs" id="refs"></div>
+   <h3>Técnica</h3>
+   <div class="chips" id="tech" role="group" aria-label="Técnica"></div>
+   <p class="minfo" id="minfo"></p>
+   <p class="tdesc" id="tdesc"></p>
+   <ol class="steps" id="steps"></ol>
+   <h3>Por qué esta receta</h3>
+   <ul class="why" id="why"></ul>
+  </section>
+ </div>
+</main>
+
+<section class="band soft" aria-labelledby="ht">
+ <div class="wrap">
+  <h2 id="ht">¿Cómo te supo?</h2>
+  <p class="intro mut">Toca lo que notaste y la receta se ajusta. Cambia una cosa a la vez y vuelve a probar. La agitación también cuenta: más remolinos o vertidos extraen más; menos, extraen menos.</p>
+  <div class="taste" id="taste"></div>
+  <div class="adj"><p id="adj"></p><div class="chips"><button class="chip" id="undo" type="button">Deshacer</button><button class="chip" id="base" type="button">Volver a la receta base</button></div></div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="hx">
+ <div class="wrap">
+  <h2 id="hx">Mide tu extracción</h2>
+  <p class="intro mut">Con refractómetro: anota el TDS y el peso de la bebida, y calculo el rendimiento para compararlo con el rango SCA de filtrados.</p>
+  <div class="xgrid">
+   <div class="xin">
+    <div class="pair">
+     <label class="fld"><span class="lab">TDS medido (%)</span><input id="tds" type="number" inputmode="decimal" step="0.01" min="0.3" max="5"></label>
+     <label class="fld"><span class="lab">Bebida en taza (g)</span><input id="bev" type="number" inputmode="numeric" step="1" min="10" max="1500"></label>
+    </div>
+    <p class="note" id="xnote"></p>
+    <div class="ey"><div><span class="lab">Rendimiento (EY)</span><div class="v" id="eyv"></div></div><div><span class="lab">Fuerza (TDS)</span><div class="v" id="tdsv"></div></div></div>
+    <p class="diag" id="diag"></p>
+    <div class="chips" id="xfix"></div>
+    <p class="s">EY = bebida (g) × TDS (%) ÷ dosis de café (g). Objetivo SCA para filtrados: EY 18–22 % y TDS 1,15–1,45 %.</p>
+   </div>
+   <svg id="ec" role="img" aria-label="Carta de control de extracción: TDS frente a rendimiento"></svg>
+  </div>
+ </div>
+</section>
+
+<footer class="band foot soft"><div class="wrap mut">Las recetas del 4:6 y de la AeroPress, el diagnóstico de extracción y los rangos SCA vienen de tu Cuaderno Maestro de Barismo y Cata de Café; el resto son recetas de partida habituales. Las equivalencias de molino son aproximadas: cada unidad y su calibración varían, así que guíate también por el tiempo de drenado y el sabor. Usa agua filtrada.</div></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
