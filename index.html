@@ -2,138 +2,605 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calculadora de filtrados</title>
-<meta name="claude:search" content="Calculadora interactiva de café filtrado (pour-over) para V60, Kalita Wave, Origami, Chemex, Clever y AeroPress. Ajustas dosis y ratio, eliges el perfil del café (tostión, proceso, altura, notas y objetivo) y sugiere temperatura, molienda, técnica y plan de vertidos con cronómetro y curva de báscula, además de recetas de referencia como el método 4:6. Incluye ajustes según cómo supo la taza, cálculo de TDS y rendimiento con carta de control SCA y cafés guardados. Parecida a una app de recetas de barista.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Filtrados · Calculadora de café</title>
+<meta name="description" content="Calculadora móvil de café filtrado para V60, Kalita Wave, Origami, Chemex, Clever y AeroPress. Ratio, molienda, temperatura, cronómetro con curva de báscula y carta SCA.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#26150c">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Filtrados">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Madimi+One&family=Poppins:wght@400;500;600;700&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="hero band">
- <div class="wrap">
-  <div class="top">
-   <div>
-    <h1>Calculadora de filtrados</h1>
-    <p class="lead mut">Ratio, molienda, temperatura y vertidos a partir de tu café y tu método.</p>
-   </div>
-   <div class="chips" id="meth" role="group" aria-label="Método"></div>
+
+<!-- Cabecera fija estilo app móvil -->
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="drawer">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+
+    <button class="brand-btn" id="brandBtn" type="button" aria-label="Ir al inicio">
+      <span class="brand-word">FILTRADOS</span>
+    </button>
+
+    <div class="quick-wrap">
+      <button class="avatar-btn" id="quickBtn" type="button" aria-label="Acciones rápidas y mis cafés" aria-expanded="false" aria-controls="quickMenu">
+        <svg viewBox="0 0 28 28" width="22" height="22" fill="none" aria-hidden="true">
+          <path d="M5 7h14v9a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V7Z" fill="currentColor"/>
+          <path d="M19 9h2.2a2.8 2.8 0 0 1 0 5.6H19" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M8.5 3.5c0 1.2 1.2 1.2 1.2 2.4M13.5 3.5c0 1.2 1.2 1.2 1.2 2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="quick-pop" id="quickMenu" hidden>
+        <button type="button" data-quick="saved">Mis cafés</button>
+        <button type="button" data-quick="save-now">Guardar receta</button>
+        <button type="button" data-quick="copy">Copiar receta</button>
+      </div>
+    </div>
   </div>
-  <div class="hgrid">
-   <section class="calc" aria-label="Dosis y ratio">
-    <div class="pair">
-     <div>
-      <label class="lab" for="dose">Café</label>
-      <div class="big"><button class="sb" id="dm" type="button" aria-label="Un gramo menos">−</button><input id="dose" type="number" inputmode="decimal" min="5" max="80" step="0.5"><span class="u">g</span><button class="sb" id="dp" type="button" aria-label="Un gramo más">+</button></div>
-     </div>
-     <div>
-      <label class="lab" for="water">Agua</label>
-      <div class="big"><input id="water" type="number" inputmode="numeric" min="50" max="1600" step="1"><span class="u">g</span></div>
-     </div>
-    </div>
-    <div class="chips" id="doses" role="group" aria-label="Dosis rápidas"></div>
-    <div>
-     <div class="rh"><label class="lab" for="ratio">Ratio café : agua</label><output id="rout" for="ratio"></output></div>
-     <input id="ratio" type="range" min="12" max="19" step="0.5">
-     <div class="rfoot"><span>1:12 más intenso</span><button id="rsug" type="button" class="link"></button><span>1:19 más ligero</span></div>
-    </div>
-    <div class="reads">
-     <div><span class="lab">Temperatura</span><div class="v" id="temp"></div><div class="s" id="temps"></div></div>
-     <div><span class="lab">Molienda</span><div class="v" id="grind"></div><div class="s" id="grinds"></div></div>
-     <div><span class="lab">En la taza</span><div class="v" id="cup"></div><div class="s">El café retiene unos 2 g de agua por gramo</div></div>
-     <div><span class="lab">Tiempo total</span><div class="v" id="time"></div><div class="s" id="times"></div></div>
-     <div class="gsel"><label class="lab" for="gr">Tu molino</label><select id="gr"></select><span id="grv"></span></div>
-    </div>
-   </section>
-   <section class="brew" aria-label="Cronómetro y curva de vertido">
-    <div class="btop">
-     <svg id="drip" viewBox="0 0 120 152" aria-hidden="true"></svg>
-     <div>
-      <div class="clock" id="clock" role="timer">0:00</div>
-      <div class="scale" id="scale"></div>
-      <div class="now" id="now"></div>
-      <div class="tip" id="tip"></div>
-      <div class="next" id="next"></div>
-     </div>
-    </div>
-    <div class="ctrls"><button class="btn go" id="go" type="button">Iniciar</button><button class="btn ghost" id="rs" type="button">Reiniciar</button><label class="tog"><input type="checkbox" id="snd"> Aviso sonoro en cada paso</label></div>
-    <svg id="chart" role="img" aria-label="Curva de vertido: gramos en la báscula según el tiempo"></svg>
-   </section>
-  </div>
- </div>
 </header>
 
-<main class="band">
- <div class="wrap main">
-  <section aria-labelledby="hc">
-   <h2 id="hc">Tu café</h2>
-   <p class="intro mut">Elige un perfil o describe tu café: la receta sugerida se recalcula sola.</p>
-   <h3>Perfiles <span class="note">· de ejemplo</span></h3>
-   <div class="presets" id="pre"></div>
-   <h3>Tostión</h3><div class="chips" id="roast" role="group" aria-label="Tostión"></div>
-   <h3>Proceso</h3><div class="chips" id="proc" role="group" aria-label="Proceso"></div>
-   <h3>Altura de cultivo</h3><div class="chips" id="alt" role="group" aria-label="Altura de cultivo"></div>
-   <h3>Notas de sabor</h3><div class="chips" id="notes" role="group" aria-label="Notas de sabor"></div>
-   <h3>Lo que buscas en la taza</h3><div class="chips" id="goal" role="group" aria-label="Objetivo"></div>
-   <h3>Mis cafés</h3>
-   <form id="sf" class="srow"><input class="txt" id="cname" maxlength="40" placeholder="Nombre, p. ej. Huila lavado" aria-label="Nombre del café"><button class="btn" type="submit">Guardar receta</button></form>
-   <div id="saved"></div>
+<!-- Drawer lateral negro con mascota sticker -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Navegación principal" aria-hidden="true">
+  <div class="drawer-top">
+    <button class="icon-btn drawer-close" id="closeDrawer" type="button" aria-label="Cerrar menú">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+        <line x1="6" y1="4" x2="6" y2="20"/>
+        <line x1="12" y1="4" x2="12" y2="20"/>
+        <line x1="18" y1="4" x2="18" y2="20"/>
+      </svg>
+    </button>
+    <span class="drawer-tag">BARISMO DE BOLSILLO</span>
+  </div>
+  <nav class="drawer-nav" id="drawerNav">
+    <button type="button" class="dlink" data-view="brew" aria-current="page">PREPARAR</button>
+    <button type="button" class="dlink" data-view="pours">VERTIDOS</button>
+    <button type="button" class="dlink" data-view="grinder">MOLINO</button>
+    <button type="button" class="dlink" data-view="coffee">TU CAFÉ</button>
+    <button type="button" class="dlink" data-view="taste">¿CÓMO SUPO?</button>
+    <button type="button" class="dlink" data-view="extract">EXTRACCIÓN</button>
+    <button type="button" class="dlink" data-view="vault">BÓVEDA</button>
+    <button type="button" class="dlink" data-view="saved">MIS CAFÉS</button>
+  </nav>
+  <div class="drawer-foot">
+    <!-- Mascota sticker original: gotero barista estilo rubber-hose -->
+    <svg class="mascot" viewBox="0 0 140 160" aria-hidden="true">
+      <g stroke="#FFFAE6" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" fill="#FFFAE6">
+        <path d="M36 28h68l-15 58H51Z"/>
+        <rect x="44" y="84" width="52" height="10" rx="5"/>
+        <path d="M40 50C20 50 18 76 34 80"/>
+        <path d="M100 50C120 50 122 76 106 80"/>
+        <path d="M58 94v34c0 8-16 8-16 14h24"/>
+        <path d="M82 94v34c0 8 16 8 16 14H74"/>
+      </g>
+      <g stroke="#000000" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+        <!-- Brazos -->
+        <path d="M41 52c-16 1-18 22-4 26" fill="none"/>
+        <circle cx="37" cy="78" r="7" fill="#FFFAE6"/>
+        <path d="M99 52c16 1 18 22 4 26" fill="none"/>
+        <circle cx="103" cy="78" r="7" fill="#FFFAE6"/>
+        <!-- Piernas y tenis -->
+        <path d="M58 92v32" fill="none" stroke-width="8"/>
+        <path d="M82 92v32" fill="none" stroke-width="8"/>
+        <path d="M40 140c0-10 10-14 22-14h4v16H40Z" fill="#000000"/>
+        <path d="M43 139h19" stroke="#FFFAE6" stroke-width="2.5"/>
+        <path d="M100 140c0-10-10-14-22-14h-4v16h26Z" fill="#000000"/>
+        <path d="M78 139h19" stroke="#FFFAE6" stroke-width="2.5"/>
+        <!-- Cuerpo gotero V60 -->
+        <path d="M36 28h68l-15 58H51Z" fill="#FFFAE6"/>
+        <path d="M46 28l9 58M70 28v58M94 28l-9 58" stroke="#000000" stroke-width="2" stroke-opacity=".22"/>
+        <rect x="44" y="84" width="52" height="10" rx="5" fill="#FF5C01"/>
+        <!-- Gafas oscuras estilo cria -->
+        <path d="M44 43h23l-3 14H48Z" fill="#000000"/>
+        <path d="M73 43h23l-4 14H76Z" fill="#000000"/>
+        <line x1="67" y1="47" x2="73" y2="47" stroke="#000000" stroke-width="3.5"/>
+        <line x1="49" y1="47" x2="56" y2="47" stroke="#FFFAE6" stroke-width="2.5"/>
+        <line x1="78" y1="47" x2="85" y2="47" stroke="#FFFAE6" stroke-width="2.5"/>
+        <!-- Sonrisa -->
+        <path d="M60 68q10 9 20 0" fill="none" stroke-width="3.5"/>
+      </g>
+    </svg>
+    <p class="drawer-credit">Offline listo · Café filtrado</p>
+  </div>
+</aside>
+
+<!-- Tira de navegación rápida de un toque -->
+<nav class="tabstrip" aria-label="Secciones rápidas">
+  <div class="tabstrip-in" id="tabNav">
+    <button type="button" class="tab" data-view="brew" aria-current="page">Preparar</button>
+    <button type="button" class="tab" data-view="pours">Vertidos</button>
+    <button type="button" class="tab" data-view="grinder">Molino</button>
+    <button type="button" class="tab" data-view="coffee">Tu café</button>
+    <button type="button" class="tab" data-view="taste">¿Cómo supo?</button>
+    <button type="button" class="tab" data-view="extract">Extracción</button>
+    <button type="button" class="tab" data-view="vault">Bóveda</button>
+    <button type="button" class="tab" data-view="saved">Mis cafés</button>
+  </div>
+</nav>
+
+<main class="shell">
+
+  <!-- ================= VISTA 1: PREPARAR ================= -->
+  <section class="view is-active" id="view-brew" data-view="brew" aria-label="Preparar café">
+    <div class="view-head">
+      <div>
+        <h1>¿Qué método hoy?</h1>
+        <p class="sub">Elige tu gotero, ajusta dosis y sigue la báscula.</p>
+      </div>
+      <button type="button" class="pill-jump" data-go-view="coffee" id="profilePill"></button>
+    </div>
+
+    <!-- Carrusel horizontal de métodos -->
+    <div class="meth-rail" id="meth" role="group" aria-label="Método de preparación"></div>
+
+    <div class="brew-grid">
+      <!-- Tarjeta Cronómetro estilo "Tamo no toque" (marco negro + cuerpo naranja) -->
+      <section class="timer-frame" aria-label="Cronómetro y curva de vertido">
+        <div class="timer-bar">
+          <div class="timer-meta">
+            <span class="timer-badge" id="timerBadge">V60 · Vertido continuo</span>
+            <span class="timer-goal" id="timerGoal">3:00–3:30</span>
+          </div>
+          <button type="button" class="mini-link" data-go-view="pours">Ver pasos →</button>
+        </div>
+
+        <div class="timer-card pattern-orange">
+          <div class="btop">
+            <div class="drip-box">
+              <svg id="drip" viewBox="0 0 120 152" aria-hidden="true"></svg>
+            </div>
+            <div class="clock-col">
+              <div class="clock" id="clock" role="timer">0:00</div>
+              <div class="scale" id="scale"></div>
+              <div class="now" id="now" aria-live="polite"></div>
+              <div class="tip" id="tip"></div>
+              <div class="next" id="next"></div>
+            </div>
+          </div>
+
+          <div class="ctrls">
+            <button class="btn btn-dark go" id="go" type="button">Iniciar</button>
+            <button class="btn btn-cream" id="rs" type="button">Reiniciar</button>
+            <label class="tog"><input type="checkbox" id="snd"> <span>Aviso sonoro</span></label>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-head">
+            <span>Curva en la báscula</span>
+            <span id="wakeTag" class="wake-tag" hidden>Pantalla activa</span>
+          </div>
+          <svg id="chart" role="img" aria-label="Curva de vertido: gramos en la báscula según el tiempo"></svg>
+        </div>
+      </section>
+
+      <!-- Columna Dosis, Ratio y Lecturas -->
+      <div class="calc-col">
+        <section class="card card-cream calc" aria-label="Dosis y ratio">
+          <div class="pair">
+            <div class="num-block">
+              <label class="lab" for="dose">Café</label>
+              <div class="big">
+                <button class="sb" id="dm" type="button" aria-label="Menos café">−</button>
+                <input id="dose" type="number" inputmode="decimal" min="5" max="80" step="any">
+                <span class="u">g</span>
+                <button class="sb" id="dp" type="button" aria-label="Más café">+</button>
+              </div>
+            </div>
+            <div class="num-block">
+              <label class="lab" for="water">Agua</label>
+              <div class="big">
+                <input id="water" type="number" inputmode="numeric" min="50" max="1600" step="1">
+                <span class="u">g</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chips" id="doses" role="group" aria-label="Dosis rápidas"></div>
+
+          <div class="ratio-box">
+            <div class="rh">
+              <label class="lab" for="ratio">Ratio café : agua</label>
+              <output id="rout" for="ratio"></output>
+            </div>
+            <input id="ratio" type="range" min="12" max="19" step="0.5">
+            <div class="rfoot">
+              <span>1:12 intenso</span>
+              <button id="rsug" type="button" class="link"></button>
+              <span>1:19 ligero</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Lecturas clave -->
+        <section class="reads-grid" aria-label="Parámetros sugeridos">
+          <div class="read-card">
+            <span class="lab">Temperatura</span>
+            <div class="v" id="temp"></div>
+            <div class="s" id="temps"></div>
+          </div>
+          <div class="read-card">
+            <span class="lab">Molienda</span>
+            <div class="v" id="grind"></div>
+            <div class="s" id="grinds"></div>
+          </div>
+          <div class="read-card">
+            <span class="lab">En la taza</span>
+            <div class="v" id="cup"></div>
+            <div class="s">Retiene ~2 g/g de café</div>
+          </div>
+          <div class="read-card">
+            <span class="lab">Tiempo total</span>
+            <div class="v" id="time"></div>
+            <div class="s" id="times"></div>
+          </div>
+          <div class="read-card gsel">
+            <div class="gsel-top">
+              <label class="lab" for="gr">Tu molino</label>
+              <span class="gr-pill" id="grv"></span>
+            </div>
+            <div class="gsel-row">
+              <select id="gr"></select>
+              <button type="button" class="chip conv-jump" data-go-view="grinder">Convertir ⇄</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Accesos directos estilo Café de Cria -->
+        <div class="cta-row">
+          <button type="button" class="btn btn-orange full" data-go-view="pours">Ver plan de vertidos</button>
+          <button type="button" class="btn btn-outline full" data-go-view="taste">Ajustar por sabor</button>
+        </div>
+      </div>
+    </div>
   </section>
-  <section aria-labelledby="hr">
-   <div class="rowh"><h2 id="hr">Vertidos</h2><button class="btn ghost" id="cp" type="button">Copiar receta</button></div>
-   <h3 class="h3t">Recetas de tu cuaderno</h3>
-   <div class="refs" id="refs"></div>
-   <h3>Técnica</h3>
-   <div class="chips" id="tech" role="group" aria-label="Técnica"></div>
-   <p class="minfo" id="minfo"></p>
-   <p class="tdesc" id="tdesc"></p>
-   <ol class="steps" id="steps"></ol>
-   <h3>Por qué esta receta</h3>
-   <ul class="why" id="why"></ul>
+
+  <!-- ================= VISTA 2: VERTIDOS ================= -->
+  <section class="view" id="view-pours" data-view="pours" aria-labelledby="hr" hidden>
+    <div class="view-head">
+      <div>
+        <h2 id="hr">Plan de vertidos</h2>
+        <p class="sub">Sigue el orden y los gramos exactos en la báscula.</p>
+      </div>
+      <button class="btn btn-dark" id="cp" type="button">Copiar receta</button>
+    </div>
+
+    <h3 class="sec-t">Recetas de tu cuaderno</h3>
+    <div class="refs" id="refs"></div>
+
+    <h3 class="sec-t">Técnica</h3>
+    <div class="chips" id="tech" role="group" aria-label="Técnica de vertido"></div>
+
+    <div class="card card-cream info-stack">
+      <p class="minfo" id="minfo"></p>
+      <p class="tdesc" id="tdesc"></p>
+    </div>
+
+    <h3 class="sec-t">Paso a paso</h3>
+    <ol class="steps" id="steps"></ol>
+
+    <div class="card card-cream why-card">
+      <h3 class="sec-t mt0">Por qué esta receta</h3>
+      <ul class="why" id="why"></ul>
+    </div>
   </section>
- </div>
+
+  <!-- ================= VISTA 3: CONVERSOR DE MOLINO ================= -->
+  <section class="view" id="view-grinder" data-view="grinder" aria-labelledby="hg" hidden>
+    <div class="view-head">
+      <div>
+        <h2 id="hg">Conversor de molienda</h2>
+        <p class="sub">Convierte recetas de internet de otros molinos a tu molino manual.</p>
+      </div>
+    </div>
+
+    <div class="conv-grid">
+      <!-- Origen: lo que dice la receta de internet -->
+      <div class="conv-src pattern-orange">
+        <div class="conv-head">
+          <span class="conv-step">1 · La receta dice</span>
+          <span class="conv-hint" id="cFromUnit"></span>
+        </div>
+        <label class="conv-lab" for="cFrom">Molino de la receta</label>
+        <select id="cFrom" class="conv-sel"></select>
+
+        <div class="conv-val-row">
+          <button type="button" class="sb sb-dark" id="cMinus" aria-label="Un paso más fino">−</button>
+          <div class="conv-read" id="cFromVal">24 clics</div>
+          <button type="button" class="sb sb-dark" id="cPlus" aria-label="Un paso más grueso">+</button>
+        </div>
+        <input id="cSlider" type="range" class="conv-range" aria-label="Ajuste del molino de la receta">
+        <div class="conv-scale">
+          <span>Más fino</span>
+          <span id="cFromUm">≈ 720 µm</span>
+          <span>Más grueso</span>
+        </div>
+      </div>
+
+      <!-- Destino: resultado en tu molino (1Zpresso K-Ultra por defecto) -->
+      <div class="conv-res">
+        <div class="conv-res-top">
+          <span class="conv-step-dark">2 · Pon tu molino en</span>
+          <select id="cTo" class="conv-to-sel" aria-label="Tu molino destino"></select>
+        </div>
+
+        <div class="conv-hero">
+          <div class="conv-big" id="cToBig">8.0</div>
+          <div class="conv-sub" id="cToSub">80 clics · dial 0.8.0</div>
+          <div class="conv-pills">
+            <span class="conv-pill" id="cUmPill">≈ 720 µm</span>
+            <span class="conv-pill is-green" id="cZonePill">V60 / Filtrado</span>
+          </div>
+          <p class="conv-tex" id="cTex">Media, como arena de playa</p>
+        </div>
+
+        <div class="conv-acts">
+          <button type="button" class="btn btn-orange full" id="cApply">Aplicar a mi receta actual</button>
+          <button type="button" class="btn btn-cream" id="cSwap" aria-label="Invertir molinos">⇄</button>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sec-t">Equivalencia en todos los molinos</h3>
+    <div class="equiv-grid" id="cAll"></div>
+
+    <div class="card card-cream kultra-guide">
+      <h3 class="sec-t mt0">Guía rápida · 1Zpresso K-Ultra</h3>
+      <p class="sub mt0">Dial externo: <b>10 números × 10 clics = 100 clics por vuelta</b> (0,02 mm / 20 µm verticales por clic). Punto cero: gira hasta que el punto rojo marque el indicador y la manivela no gire libremente. Ejemplo oficial: <code>6.5</code> = 65 clics · <code>12.3</code> = 1 vuelta + #2 + 3 clics (123 clics).</p>
+      <div class="k-ranges" id="kRanges"></div>
+    </div>
+  </section>
+
+  <!-- ================= VISTA 4: TU CAFÉ ================= -->
+  <section class="view" id="view-coffee" data-view="coffee" aria-labelledby="hc" hidden>
+    <div class="view-head">
+      <div>
+        <h2 id="hc">Tu café</h2>
+        <p class="sub">Elige un perfil o describe el grano: la receta se recalcula sola.</p>
+      </div>
+      <button type="button" class="btn btn-orange" data-go-view="brew">Ir a preparar →</button>
+    </div>
+
+    <div class="live-strip" id="coffeeSummary"></div>
+
+    <h3 class="sec-t">Perfiles de ejemplo</h3>
+    <div class="presets" id="pre"></div>
+
+    <div class="card card-cream profile-card">
+      <h3 class="sec-t mt0">Tostión</h3>
+      <div class="chips" id="roast" role="group" aria-label="Tostión"></div>
+
+      <h3 class="sec-t">Proceso</h3>
+      <div class="chips" id="proc" role="group" aria-label="Proceso"></div>
+
+      <h3 class="sec-t">Altura de cultivo</h3>
+      <div class="chips" id="alt" role="group" aria-label="Altura de cultivo"></div>
+
+      <h3 class="sec-t">Notas de sabor</h3>
+      <div class="chips" id="notes" role="group" aria-label="Notas de sabor"></div>
+
+      <h3 class="sec-t">Lo que buscas en la taza</h3>
+      <div class="chips" id="goal" role="group" aria-label="Objetivo"></div>
+    </div>
+  </section>
+
+  <!-- ================= VISTA 4: ¿CÓMO TE SUPO? ================= -->
+  <section class="view" id="view-taste" data-view="taste" aria-labelledby="ht" hidden>
+    <div class="view-head">
+      <div>
+        <h2 id="ht">¿Cómo te supo?</h2>
+        <p class="sub">Toca lo que notaste y la receta se ajusta. Cambia una cosa a la vez y vuelve a probar.</p>
+      </div>
+    </div>
+
+    <div class="taste" id="taste"></div>
+
+    <div class="adj-card">
+      <p id="adj"></p>
+      <div class="chips">
+        <button class="btn btn-cream" id="undo" type="button">Deshacer</button>
+        <button class="btn btn-orange" id="base" type="button">Receta base</button>
+      </div>
+    </div>
+
+    <p class="foot-note">La agitación también cuenta: verter muy alto o agitar en exceso arrastra finos (&lt; 100 µm) al fondo del filtro y provoca atascamiento y canalización. Un Rao Spin suave asienta los finos en las paredes.</p>
+  </section>
+
+  <!-- ================= VISTA 5: EXTRACCIÓN ================= -->
+  <section class="view" id="view-extract" data-view="extract" aria-labelledby="hx" hidden>
+    <div class="view-head">
+      <div>
+        <h2 id="hx">Mide tu extracción</h2>
+        <p class="sub">Con refractómetro: anota TDS y bebida para ubicarte en la carta SCA.</p>
+      </div>
+    </div>
+
+    <div class="xgrid">
+      <div class="card card-cream xin">
+        <div class="pair">
+          <label class="fld">
+            <span class="lab">TDS medido (%)</span>
+            <input id="tds" type="number" inputmode="decimal" step="0.01" min="0.3" max="5">
+          </label>
+          <label class="fld">
+            <span class="lab">Bebida en taza (g)</span>
+            <input id="bev" type="number" inputmode="numeric" step="1" min="10" max="1500">
+          </label>
+        </div>
+        <p class="note" id="xnote"></p>
+        <div class="ey">
+          <div class="ey-box">
+            <span class="lab">Rendimiento (EY)</span>
+            <div class="v" id="eyv"></div>
+          </div>
+          <div class="ey-box">
+            <span class="lab">Fuerza (TDS)</span>
+            <div class="v" id="tdsv"></div>
+          </div>
+        </div>
+        <p class="diag" id="diag"></p>
+        <div class="chips" id="xfix"></div>
+        <p class="s">EY = bebida (g) × TDS (%) ÷ dosis de café (g). Objetivo SCA: EY 18–22 % y TDS 1,15–1,45 %.</p>
+      </div>
+
+      <div class="card card-cream ec-card">
+        <h3 class="sec-t mt0">Carta de control SCA</h3>
+        <svg id="ec" role="img" aria-label="Carta de control de extracción: TDS frente a rendimiento"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VISTA 7: BÓVEDA DE BARISMO Y CATA ================= -->
+  <section class="view" id="view-vault" data-view="vault" aria-labelledby="hv" hidden>
+    <div class="view-head">
+      <div>
+        <h2 id="hv">Bóveda de barismo</h2>
+        <p class="sub">Agua, física del filtrado, Cold Brew cítrico y guía sensorial de tu Bóveda de Barismo y Cata de Café.</p>
+      </div>
+    </div>
+
+    <!-- 1. Química del agua -->
+    <div class="card card-cream vault-block">
+      <div class="vault-head">
+        <h3 class="sec-t mt0">Química del agua (SCA · Water for Coffee)</h3>
+        <span class="timer-goal">98,5 % de tu taza</span>
+      </div>
+      <div class="water-stats">
+        <div class="ws-box"><span class="lab">Dureza (GH)</span><b>50–175 ppm</b><small>como CaCO₃ · 4:6: 30–50 mg/L</small></div>
+        <div class="ws-box"><span class="lab">Alcalinidad (KH)</span><b>40–50 ppm</b><small>Buffer de bicarbonato (HCO₃⁻)</small></div>
+        <div class="ws-box"><span class="lab">pH ideal</span><b>6,5 – 7,5</b><small>Neutro para acidez limpia</small></div>
+      </div>
+      <div class="water-ions">
+        <div class="ion-card">
+          <b>Magnesio (Mg²⁺)</b>
+          <p>Alta densidad de carga: se une a ácidos orgánicos y azúcares. Potencia <b>frutas, acidez brillante y claridad</b> (sales de Epsom).</p>
+        </div>
+        <div class="ion-card">
+          <b>Calcio (Ca²⁺)</b>
+          <p>Afinidad por moléculas pesadas: aporta <b>cuerpo cremoso, peso, chocolate y nuez</b>. En exceso genera astringencia.</p>
+        </div>
+        <div class="ion-card">
+          <b>Bicarbonato (HCO₃⁻)</b>
+          <p><b>&gt; 60–80 ppm:</b> apaga ácidos málico/cítrico (taza plana y terrosa). <b>&lt; 20 ppm:</b> ácidos expuestos (agria y punzante).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Calculadora de Cold Brew Cítrico 1:8 -->
+    <div class="cb-card pattern-orange">
+      <div class="conv-head">
+        <span class="conv-step">Cold Brew Cítrico · 1:8</span>
+        <span class="conv-hint" id="cbTime">14–16 h a 4 °C</span>
+      </div>
+      <div class="cb-tabs" id="cbType" role="group" aria-label="Tipo de Cold Brew cítrico">
+        <button type="button" class="chip" data-k="naranja" aria-pressed="true">Naranja</button>
+        <button type="button" class="chip" data-k="mandarina" aria-pressed="false">Mandarina</button>
+      </div>
+      <div class="cb-dose-row">
+        <span class="conv-lab">Dosis de café (molienda gruesa · K-Ultra 10.5–11.5)</span>
+        <div class="chips" id="cbDoses" role="group" aria-label="Dosis Cold Brew">
+          <button type="button" class="chip" data-k="50" aria-pressed="false">50 g</button>
+          <button type="button" class="chip" data-k="75" aria-pressed="false">75 g</button>
+          <button type="button" class="chip" data-k="100" aria-pressed="true">100 g</button>
+          <button type="button" class="chip" data-k="150" aria-pressed="false">150 g</button>
+        </div>
+      </div>
+      <div class="cb-out" id="cbOut"></div>
+    </div>
+
+    <!-- 3. Física del filtrado (Jonathan Gagné) -->
+    <div class="card card-cream vault-block">
+      <h3 class="sec-t mt0">Física del filtrado (Jonathan Gagné)</h3>
+      <ul class="why">
+        <li><b>Ley de Darcy (flujo):</b> el agua más caliente tiene menor viscosidad y fluye más rápido; a mayor altura de agua sube la presión, pero en conos (V60) aumenta el <i>bypass</i> lateral.</li>
+        <li><b>Finos (&lt; 100 µm):</b> se extraen casi al instante. Verter muy alto o agitar con fuerza los arrastra al fondo del filtro causando atascamiento (<i>clogging</i>) y canalización.</li>
+        <li><b>Tetera cerca de la cama + Rao Spin:</b> verter bajo conserva temperatura y reduce turbulencia; un remolino suave asienta los finos en las paredes y deja el centro permeable.</li>
+        <li><b>Cono vs. fondo plano:</b> V60 tiene más <i>bypass</i> lateral cuando sube el nivel; Kalita / fondo plano produce un lecho más uniforme y menor <i>bypass</i>.</li>
+      </ul>
+    </div>
+
+    <!-- 4. Protocolo de Cata SCA (Ted Lingle) + Ácidos + Tueste (Scott Rao) -->
+    <div class="card card-cream vault-block">
+      <div class="vault-head">
+        <h3 class="sec-t mt0">Cata SCA, ácidos y tueste</h3>
+        <button type="button" class="btn btn-dark btn-sm" id="loadCupping">Cargar Cupping 4:00</button>
+      </div>
+      <p class="sub mt0"><b>Cupping SCA (Ted Lingle):</b> 8,25 g por 150 ml (0,055 g/ml), molienda 850 µm (70–75 % pasa Mesh 20), 4 min de infusión sin tocar, romper costra con 3 empujes suaves, limpiar espuma y catar a <b>70 °C</b> (aroma/sabor), <b>60 °C</b> (acidez/cuerpo) y <b>35–40 °C</b> (dulzor/balance).</p>
+
+      <h4 class="mini-h">Taxonomía de los 6 ácidos</h4>
+      <div class="acid-grid">
+        <div class="acid-pill"><b>Cítrico</b><span>Naranja, limón, pomelo</span></div>
+        <div class="acid-pill"><b>Málico</b><span>Manzana verde, pera, uva blanca</span></div>
+        <div class="acid-pill"><b>Fosfórico</b><span>Mineral, brillante, efervescente (Kenia)</span></div>
+        <div class="acid-pill"><b>Tartárico</b><span>Uvas maduras, complejo, vinoso</span></div>
+        <div class="acid-pill is-warn"><b>Acético</b><span>En exceso: sobrefermentación / vinagre</span></div>
+        <div class="acid-pill is-warn"><b>Quínico</b><span>Tueste oscuro o café viejo: amargo seco</span></div>
+      </div>
+
+      <h4 class="mini-h">Hitos y defectos de tueste (Scott Rao)</h4>
+      <ul class="why">
+        <li><b>Fases clave:</b> Secado (20–150 °C) → Maillard (150–196 °C, cuerpo) → Desarrollo tras <b>1er Crack (~196 °C)</b> con <b>DTR óptimo 15–22 %</b>. El <b>2° Crack (~224 °C)</b> saca aceites y notas ahumadas.</li>
+        <li><b>Horneado (Baked):</b> colapso del RoR → taza plana, sin dulzor, sabor a pan o cartón.</li>
+        <li><b>Arrebatazo (Scorched / Tipped):</b> calor inicial excesivo → exterior quemado, interior crudo (vegetal + amargo).</li>
+        <li><b>RoR Flick:</b> pico de calor al final → sobrecaramelización amarga y quemada.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= VISTA 8: MIS CAFÉS ================= -->
+  <section class="view" id="view-saved" data-view="saved" aria-labelledby="hs" hidden>
+    <div class="view-head">
+      <div>
+        <h2 id="hs">Mis cafés</h2>
+        <p class="sub">Guarda los granos que tienes en casa con su receta ya ajustada en este teléfono.</p>
+      </div>
+    </div>
+
+    <form id="sf" class="save-card pattern-orange">
+      <div class="save-head">
+        <span class="save-title">Guardar receta actual</span>
+        <span class="save-meta" id="saveMeta"></span>
+      </div>
+      <div class="srow">
+        <input class="txt-line" id="cname" maxlength="40" placeholder="Nombre, ej. Huila lavado" aria-label="Nombre del café">
+        <button class="btn btn-dark" type="submit">Guardar</button>
+      </div>
+    </form>
+
+    <h3 class="sec-t">Guardados</h3>
+    <div id="saved" class="saved-list"></div>
+  </section>
+
+  <footer class="app-foot">
+    Complementado con tu <b>Bóveda de Barismo y Cata de Café</b> (Cuaderno Maestro, Philocoffea 4:6, 1Zpresso, Jonathan Gagné, Water for Coffee, Ted Lingle, James Hoffmann y Scott Rao). Las equivalencias de molino son aproximadas: guíate siempre por el drenado y el sabor.
+  </footer>
 </main>
 
-<section class="band soft" aria-labelledby="ht">
- <div class="wrap">
-  <h2 id="ht">¿Cómo te supo?</h2>
-  <p class="intro mut">Toca lo que notaste y la receta se ajusta. Cambia una cosa a la vez y vuelve a probar. La agitación también cuenta: más remolinos o vertidos extraen más; menos, extraen menos.</p>
-  <div class="taste" id="taste"></div>
-  <div class="adj"><p id="adj"></p><div class="chips"><button class="chip" id="undo" type="button">Deshacer</button><button class="chip" id="base" type="button">Volver a la receta base</button></div></div>
- </div>
-</section>
+<!-- Barra flotante de cronómetro activo cuando estás en otra pestaña -->
+<div class="mini-timer" id="miniTimer" hidden>
+  <button type="button" class="mini-timer-main" data-go-view="brew">
+    <span class="mini-dot" aria-hidden="true"></span>
+    <strong id="miniClock">0:00</strong>
+    <span id="miniStep">Bloom → 45 g</span>
+  </button>
+  <button type="button" class="mini-toggle" id="miniToggle" aria-label="Pausar o continuar cronómetro">Pausar</button>
+</div>
 
-<section class="band" aria-labelledby="hx">
- <div class="wrap">
-  <h2 id="hx">Mide tu extracción</h2>
-  <p class="intro mut">Con refractómetro: anota el TDS y el peso de la bebida, y calculo el rendimiento para compararlo con el rango SCA de filtrados.</p>
-  <div class="xgrid">
-   <div class="xin">
-    <div class="pair">
-     <label class="fld"><span class="lab">TDS medido (%)</span><input id="tds" type="number" inputmode="decimal" step="0.01" min="0.3" max="5"></label>
-     <label class="fld"><span class="lab">Bebida en taza (g)</span><input id="bev" type="number" inputmode="numeric" step="1" min="10" max="1500"></label>
-    </div>
-    <p class="note" id="xnote"></p>
-    <div class="ey"><div><span class="lab">Rendimiento (EY)</span><div class="v" id="eyv"></div></div><div><span class="lab">Fuerza (TDS)</span><div class="v" id="tdsv"></div></div></div>
-    <p class="diag" id="diag"></p>
-    <div class="chips" id="xfix"></div>
-    <p class="s">EY = bebida (g) × TDS (%) ÷ dosis de café (g). Objetivo SCA para filtrados: EY 18–22 % y TDS 1,15–1,45 %.</p>
-   </div>
-   <svg id="ec" role="img" aria-label="Carta de control de extracción: TDS frente a rendimiento"></svg>
-  </div>
- </div>
-</section>
-
-<footer class="band foot soft"><div class="wrap mut">Las recetas del 4:6 y de la AeroPress, el diagnóstico de extracción y los rangos SCA vienen de tu Cuaderno Maestro de Barismo y Cata de Café; el resto son recetas de partida habituales. Las equivalencias de molino son aproximadas: cada unidad y su calibración varían, así que guíate también por el tiempo de drenado y el sabor. Usa agua filtrada.</div></footer>
+<!-- Toast de confirmación -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="app.js"></script>
 </body>
